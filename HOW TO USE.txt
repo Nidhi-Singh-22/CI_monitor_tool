@@ -47,3 +47,5 @@ FOLDERS
   Exports\               your Excel files and PDFs
   data\                  your companies, keyword rules, history
   app\, setup\, runtime\ the tool itself (no need to open)
+
+
