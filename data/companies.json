@@ -1,0 +1,110 @@
+{
+ "settings": {
+  "max_pages": 20
+ },
+ "companies": [
+  {
+   "name": "Galectin Therapeutics",
+   "region": "US",
+   "date_order": "MDY",
+   "sources": [
+    {
+     "url": "https://investor.galectintherapeutics.com/press-releases",
+     "type": "News"
+    },
+    {
+     "url": "https://investor.galectintherapeutics.com/events-and-presentations",
+     "type": "Presentation"
+    },
+    {
+     "url": "https://investor.galectintherapeutics.com/financial-information",
+     "type": "Financial results"
+    }
+   ]
+  },
+  {
+   "name": "Hanmi Pharma",
+   "region": "Korea",
+   "date_order": "YMD",
+   "sources": [
+    {
+     "url": "https://www.hanmipharm.com/main.hm",
+     "type": "News"
+    },
+    {
+     "url": "https://www.hanmipharm.com/about/investor-relations/press/list.hm",
+     "type": "News"
+    },
+    {
+     "url": "https://www.hanmipharm.com/about/investor-relations/ir/event/list.hm",
+     "type": "Presentation"
+    },
+    {
+     "url": "https://www.hanmipharm.com/about/investor-relations/ir/financial-result/list.hm",
+     "type": "Financial results"
+    }
+   ]
+  },
+  {
+   "name": "Italfarmaco",
+   "region": "Global",
+   "date_order": "DMY",
+   "sources": [
+    {
+     "url": "https://www.italfarmaco.com/news-and-press-review/",
+     "type": "News"
+    }
+   ]
+  },
+  {
+   "name": "Corcept Therapeutics",
+   "region": "US",
+   "date_order": "MDY",
+   "sources": [
+    {
+     "url": "https://ir.corcept.com/news-releases",
+     "type": "News"
+    },
+    {
+     "url": "https://ir.corcept.com/events",
+     "type": "Presentation"
+    },
+    {
+     "url": "https://corcept.com/pipeline-and-clinical-trials/publications/",
+     "type": "Publication"
+    },
+    {
+     "url": "https://ir.corcept.com/sec-filings",
+     "type": "SEC filing"
+    }
+   ]
+  },
+  {
+   "name": "Aligos Therapeutics",
+   "region": "US",
+   "date_order": "MDY",
+   "sources": [
+    {
+     "url": "https://investor.aligos.com/news-and-media/press-releases",
+     "type": "News"
+    },
+    {
+     "url": "https://investor.aligos.com/news-and-media/presentations-and-events",
+     "type": "Presentation"
+    },
+    {
+     "url": "https://investor.aligos.com/financial-information/sec-filings",
+     "type": "SEC filing"
+    },
+    {
+     "url": "https://aligos.com/science/posters-presentations/",
+     "type": "Publication"
+    },
+    {
+     "url": "https://investor.aligos.com/financial-information/quarterly-results",
+     "type": "Financial results"
+    }
+   ]
+  }
+ ]
+}

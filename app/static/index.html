@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharma CI Monitor</title>
+<style>
+:root{
+  --bg:#F4F7F8; --surface:#FFFFFF; --ink:#18262E; --muted:#5A6B75; --line:#D6DFE4;
+  --accent:#1F4E5F; --accent-hover:#163B48; --chip:#E3EEF1; --chip-ink:#1F4E5F;
+  --warn:#9A5B00; --warn-bg:#FFF4E0; --ok:#2B6E4F; --seen:#8A99A2;
+  --r:6px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--accent);color:#fff;display:flex;align-items:center;gap:28px;padding:0 24px;height:52px}
+header h1{font-size:16px;font-weight:600;margin:0;letter-spacing:.2px}
+nav{display:flex;gap:4px;height:100%}
+nav button{background:none;border:0;color:#C9DCE2;padding:0 14px;cursor:pointer;border-bottom:3px solid transparent;height:100%}
+nav button[aria-selected="true"]{color:#fff;border-bottom-color:#fff}
+nav button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+main{max-width:1280px;margin:0 auto;padding:22px 24px 80px}
+section[hidden]{display:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.big{font-size:16px;padding:12px 26px;font-weight:600}
+.btn.small{padding:3px 10px;font-size:13px}
+.btn.danger{color:#A12B2B}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=date],input[type=number],select,textarea{border:1px solid var(--line);border-radius:var(--r);padding:6px 9px;background:#fff}
+textarea{width:100%;resize:vertical}
+.muted{color:var(--muted)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.scanbox{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
+.or{color:var(--muted);font-size:13px;margin-bottom:6px}
+.compchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.compchips label{background:var(--chip);color:var(--chip-ink);border-radius:20px;padding:3px 12px;cursor:pointer;font-size:13px;user-select:none}
+.compchips input{margin:0 6px 0 0;vertical-align:-1px}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 6px}
+.progress div{height:100%;background:var(--accent);width:0;transition:width .3s}
+pre.log{max-height:240px;overflow:auto;background:#F7FAFB;border:1px solid var(--line);border-radius:var(--r);padding:10px;font-size:12px;white-space:pre-wrap;margin:8px 0 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.count{font-weight:600}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);border-bottom:2px solid var(--line);padding:8px;white-space:nowrap}
+th.sort{cursor:pointer}
+th.sort:hover{color:var(--ink)}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+tr.seen td{color:var(--seen)}
+tr.seen a{color:var(--seen)}
+td.title a{color:var(--ink);text-decoration:none;font-weight:500}
+td.title a:hover{text-decoration:underline}
+.chip{display:inline-block;background:var(--chip);color:var(--chip-ink);border-radius:4px;padding:1px 7px;margin:1px 3px 1px 0;font-size:12px;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;border:1px solid var(--seen);color:var(--seen);border-radius:4px;padding:0 5px;margin-left:6px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:6px 10px;font-size:13px;margin-bottom:10px}
+tr.detail td{background:#FAFCFC;padding:14px 16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 16px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.field input{width:100%}
+.field.wide{grid-column:1/-1}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.company{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;background:var(--surface)}
+.company .head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+.company .head .field input{min-width:220px}
+.src{display:grid;grid-template-columns:1fr 160px auto auto;gap:8px;align-items:center;margin-bottom:6px}
+.src input{width:100%}
+.testout{grid-column:1/-1;font-size:12.5px;background:#F7FAFB;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:6px}
+.testout ol{margin:4px 0 0;padding-left:20px}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)}
+.rules textarea{font-family:Consolas,"Courier New",monospace;font-size:12.5px;min-height:180px}
+h2{font-size:15px;margin:0 0 10px}
+h3{font-size:14px;margin:16px 0 6px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r);opacity:0;transition:opacity .2s;pointer-events:none;max-width:420px}
+.toast.show{opacity:1}
+@media (max-width:760px){.scanbox{grid-template-columns:1fr}.src{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pharma CI Monitor</h1>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="scan">Scan</button>
+    <button role="tab" aria-selected="false" data-tab="companies">Companies</button>
+    <button role="tab" aria-selected="false" data-tab="rules">Tag rules</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============================ SCAN ============================ -->
+<section id="tab-scan">
+  <div class="panel">
+    <div class="scanbox">
+      <div>
+        <button class="btn primary big" id="scan24">Scan last 24 hours</button>
+        <p class="hint">Covers yesterday and today, because most sites<br>list dates without times.</p>
+      </div>
+      <div>
+        <div class="or">Or scan a date range</div>
+        <div class="row">
+          <label>From <input type="date" id="dFrom"></label>
+          <label>To <input type="date" id="dTo"></label>
+          <button class="btn" id="scanRange">Scan these dates</button>
+        </div>
+        <div class="compchips" id="compChips"></div>
+      </div>
+    </div>
+    <div id="progressBox" hidden>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="row" style="justify-content:space-between">
+        <span id="statusText" class="muted"></span>
+        <button class="btn small" id="toggleLog">Show details</button>
+      </div>
+      <pre class="log" id="log" hidden></pre>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <div class="row">
+        <span class="count" id="countText">No results yet</span>
+        <span class="muted" id="rangeText"></span>
+      </div>
+      <div class="row">
+        <select id="fCompany"><option value="">All companies</option></select>
+        <select id="fType"><option value="">All types</option></select>
+        <input type="text" id="fText" placeholder="Search titles" size="16">
+        <button class="btn small" id="tickAll">Tick all shown</button>
+        <button class="btn small" id="untickAll">Untick all shown</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th style="width:34px"></th>
+          <th class="sort" data-sort="date">Date</th>
+          <th class="sort" data-sort="company_name">Company</th>
+          <th class="sort" data-sort="type">Type</th>
+          <th>Title</th>
+          <th>News tags</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="savebar">
+      <button class="btn primary" id="exportBtn">Export ticked to Excel</button>
+      <label class="muted"><input type="checkbox" id="withPdfs" checked> Save PDFs</label>
+      <span class="muted" id="exportInfo"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ COMPANIES ============================ -->
+<section id="tab-companies" hidden>
+  <div class="panel">
+    <h2>Find pages on a company website</h2>
+    <div class="row">
+      <input type="text" id="discUrl" placeholder="https://investor.example.com" size="44">
+      <select id="discCompany"></select>
+      <button class="btn" id="discBtn">Find pages</button>
+    </div>
+    <p class="hint">Looks for press release, news, events, presentations, filings and publication pages linked from that page.</p>
+    <div id="discOut"></div>
+  </div>
+  <div id="companyList"></div>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn" id="addCompany">Add company</button>
+    <label class="muted">Max pages to read per listing <input type="number" id="maxPages" min="1" max="200" style="width:70px"></label>
+  </div>
+  <div class="savebar">
+    <button class="btn primary" id="saveCompanies">Save changes</button>
+    <span class="muted" id="compDirty"></span>
+  </div>
+</section>
+
+<!-- ============================ RULES ============================ -->
+<section id="tab-rules" hidden>
+  <div class="panel rules">
+    <h2>Keyword rules</h2>
+    <p class="hint" style="margin-top:0">These decide the tags, region, indication, therapeutic area and MOA. Matching checks the title and the opening paragraphs of each item. All-capital words (FDA, NDA, CRL) only match in capitals.</p>
+    <h3>News tags — one tag per line: <span class="muted">Tag name: keyword, keyword</span></h3>
+    <textarea id="r_tags"></textarea>
+    <h3>Regions — <span class="muted">Region: keyword, keyword</span></h3>
+    <textarea id="r_regions" style="min-height:140px"></textarea>
+    <h3>Diseases — <span class="muted">disease phrase = therapeutic area</span></h3>
+    <textarea id="r_diseases"></textarea>
+    <h3>Drugs and their MOA — <span class="muted">drug name = mechanism of action</span></h3>
+    <textarea id="r_drugs"></textarea>
+    <p class="hint">Add your companies’ assets here. The tool uses this list first, so it is the most reliable way to fill the MOA column.</p>
+    <h3>Partner company names — <span class="muted">one per line, added to Company on deal news</span></h3>
+    <textarea id="r_partner_companies" style="min-height:120px"></textarea>
+  </div>
+  <div class="savebar">
+    <button class="btn primary" id="saveRules">Save rules</button>
+    <button class="btn" id="clearHistory">Forget exported history</button>
+    <span class="muted">Rules apply to the next scan.</span>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const TYPES = ["News","Presentation","SEC filing","Financial results","Publication","Other"];
+let cfg = {companies:[], settings:{max_pages:20}};
+let results = {items:[]};
+let sortKey = "date", sortDir = -1, openId = null, polling = null, lastJobKind = "";
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3500);}
+async function api(path, body){
+  const r = await fetch(path, body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error || ("Request failed: "+r.status));
+  return j;
+}
+function el(tag, attrs={}, ...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else if(k==="text") e.textContent=v; else if(v!==false && v!=null) e.setAttribute(k,v===true?"":v);
+  }
+  for(const k of kids){ if(k!=null) e.append(k.nodeType?k:document.createTextNode(k)); }
+  return e;
+}
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fmtDate = s => { const d=new Date(s+"T00:00:00"); return isNaN(d)?s:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}); };
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected", x===b));
+  document.querySelectorAll("main > section").forEach(s=>s.hidden = s.id!=="tab-"+b.dataset.tab);
+  if(b.dataset.tab==="rules") loadRules();
+});
+
+/* ---------- scan ---------- */
+function renderChips(){
+  const box=$("#compChips"); box.innerHTML="";
+  cfg.companies.forEach(c=>box.append(el("label",{},el("input",{type:"checkbox",checked:true,value:c.name}),c.name)));
+}
+function chosenCompanies(){ return [...document.querySelectorAll("#compChips input:checked")].map(i=>i.value); }
+async function startScan(start,end){
+  const comps = chosenCompanies();
+  if(!comps.length) return toast("Tick at least one company.");
+  try{ await api("/api/scan",{start,end,companies:comps}); lastJobKind="scan"; startPolling(); }
+  catch(e){ toast(e.message); }
+}
+$("#scan24").onclick=()=>{ const t=new Date(); const y=new Date(t); y.setDate(t.getDate()-1); const z=new Date(t); z.setDate(t.getDate()+1); startScan(iso(y),iso(z)); }; // +1 day covers Asian time zones
+$("#scanRange").onclick=()=>{ const a=$("#dFrom").value,b=$("#dTo").value; if(!a||!b) return toast("Choose both dates."); startScan(a,b); };
+$("#toggleLog").onclick=()=>{ const l=$("#log"); l.hidden=!l.hidden; $("#toggleLog").textContent=l.hidden?"Show details":"Hide details"; };
+
+function startPolling(){
+  $("#progressBox").hidden=false; setBusy(true);
+  clearInterval(polling); polling=setInterval(poll,1000); poll();
+}
+async function poll(){
+  const s = await api("/api/status").catch(()=>null); if(!s) return;
+  const pct = s.total ? Math.round(100*s.done/s.total) : 5;
+  $("#bar").style.width = (s.running? Math.max(5,pct) : 100) + "%";
+  const last = s.log.length ? s.log[s.log.length-1].slice(9) : "";
+  $("#statusText").textContent = s.running ? (s.kind==="export"?"Exporting… ":"Scanning… ")+last : (s.error? "Stopped: "+s.error : last);
+  const lg=$("#log"); const atBottom = lg.scrollTop+lg.clientHeight>=lg.scrollHeight-20;
+  lg.textContent = s.log.join("\n"); if(atBottom) lg.scrollTop=lg.scrollHeight;
+  if(!s.running){
+    clearInterval(polling); setBusy(false);
+    if(s.kind==="scan"){ await loadResults(); toast(s.error?"Scan stopped. See details.":"Scan finished."); }
+    if(s.kind==="export" && s.export){
+      $("#exportInfo").textContent="Saved: "+s.export.file;
+      toast("Excel file saved. The folder opens automatically.");
+      await loadResults();
+    }
+  }
+}
+function setBusy(b){ ["#scan24","#scanRange","#exportBtn"].forEach(s=>$(s).disabled=b); }
+
+/* ---------- results ---------- */
+async function loadResults(){
+  results = await api("/api/results");
+  results.items = results.items||[];
+  const comps=[...new Set(results.items.map(i=>i.company_name))].sort();
+  const types=[...new Set(results.items.map(i=>i.type))].sort();
+  fillSelect($("#fCompany"),"All companies",comps); fillSelect($("#fType"),"All types",types);
+  $("#rangeText").textContent = results.start ? `· ${fmtDate(results.start)} to ${fmtDate(results.end)} · scanned ${results.scanned_at.replace("T"," ")}` : "";
+  renderRows();
+}
+function fillSelect(sel,first,vals){ const cur=sel.value; sel.innerHTML=""; sel.append(el("option",{value:""},first)); vals.forEach(v=>sel.append(el("option",{value:v},v))); sel.value=vals.includes(cur)?cur:""; }
+function visibleItems(){
+  const c=$("#fCompany").value, t=$("#fType").value, q=$("#fText").value.toLowerCase();
+  let list = results.items.filter(i=>(!c||i.company_name===c)&&(!t||i.type===t)&&(!q||i.title.toLowerCase().includes(q)));
+  list.sort((a,b)=>{ const x=(a[sortKey]||""), y=(b[sortKey]||""); return x<y?-sortDir: x>y?sortDir: 0; });
+  return list;
+}
+["#fCompany","#fType"].forEach(s=>$(s).onchange=renderRows); $("#fText").oninput=renderRows;
+document.querySelectorAll("th.sort").forEach(th=>th.onclick=()=>{ const k=th.dataset.sort; sortDir = sortKey===k? -sortDir : (k==="date"?-1:1); sortKey=k; renderRows(); });
+$("#tickAll").onclick=()=>{ visibleItems().forEach(i=>i.selected=true); renderRows(); saveSoon(); };
+$("#untickAll").onclick=()=>{ visibleItems().forEach(i=>i.selected=false); renderRows(); saveSoon(); };
+
+function renderRows(){
+  const tb=$("#rows"); tb.innerHTML="";
+  const list=visibleItems();
+  const ticked=results.items.filter(i=>i.selected).length;
+  $("#countText").textContent = results.items.length ? `${results.items.length} items · ${ticked} ticked` : "No results yet";
+  if(!results.items.length){ tb.append(el("tr",{},el("td",{colspan:7,class:"empty"},"Press “Scan last 24 hours” to check all company pages."))); return; }
+  if(!list.length){ tb.append(el("tr",{},el("td",{colspan:7,class:"empty"},"Nothing matches these filters."))); return; }
+  for(const it of list){
+    const cb=el("input",{type:"checkbox",checked:!!it.selected,"aria-label":"Tick for export",onchange:e=>{it.selected=e.target.checked; renderRows(); saveSoon();}});
+    const tags=el("td"); (it.tags||[]).forEach(t=>tags.append(el("span",{class:"chip"},t)));
+    const title=el("td",{class:"title"},el("a",{href:it.url,target:"_blank",rel:"noopener"},it.title));
+    if(it.seen) title.append(el("span",{class:"badge"},"exported before"));
+    const open = openId===it.id;
+    const tr=el("tr",{class:it.seen?"seen":""}, el("td",{},cb), el("td",{style:"white-space:nowrap"},fmtDate(it.date)),
+      el("td",{},it.company_name), el("td",{},it.type), title, tags,
+      el("td",{},el("button",{class:"btn small",onclick:()=>{openId=open?null:it.id; renderRows();}}, open?"Close":"Review")));
+    tb.append(tr);
+    if(open) tb.append(detailRow(it));
+  }
+}
+function detailRow(it){
+  const f=(label,key,wide,val)=>{
+    const inp=el("input",{type:"text",value: val!==undefined?val:(it[key]||"")});
+    inp.oninput=()=>{ if(key==="tags") it.tags=inp.value.split(";").map(s=>s.trim()).filter(Boolean); else it[key]=inp.value; saveSoon(); };
+    return el("div",{class:"field"+(wide?" wide":"")},el("label",{},label),inp);
+  };
+  const ta=(label,key,rows)=>{ const t=el("textarea",{rows}); t.value=it[key]||""; t.oninput=()=>{it[key]=t.value; saveSoon();}; return el("div",{class:"field wide"},el("label",{},label),t); };
+  const box=el("div");
+  if(it.warning) box.append(el("div",{class:"warn"},it.warning));
+  if(it.title_original) box.append(el("p",{class:"hint",style:"margin:0 0 8px"},"Original title: "+it.title_original));
+  const g=el("div",{class:"grid"},
+    f("Title","title",true), f("News tags (separate with ;)","tags",true,(it.tags||[]).join("; ")),
+    f("Region","region"), f("Company","companies"), f("MOA","moa"),
+    f("Disease state / indication","indication"), f("Therapeutic area","ta"),
+    ta("Notes","notes",3));
+  if(it.type==="News") g.append(ta("Commentary (press release text)","commentary",12));
+  else g.append(el("p",{class:"hint field wide"},"Commentary is skipped for this type. The file is attached as a PDF on export."));
+  box.append(g);
+  return el("tr",{class:"detail"},el("td",{colspan:7},box));
+}
+let saveTimer=null;
+function saveSoon(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>api("/api/save_results",{items:results.items}).catch(()=>{}),800); }
+
+$("#exportBtn").onclick=async()=>{
+  const items=results.items.filter(i=>i.selected);
+  if(!items.length) return toast("Tick at least one item to export.");
+  try{ await api("/api/export",{items,pdfs:$("#withPdfs").checked}); lastJobKind="export"; startPolling(); $("#log").hidden=false; $("#toggleLog").textContent="Hide details"; }
+  catch(e){ toast(e.message); }
+};
+
+/* ---------- companies ---------- */
+let compDirty=false;
+function markDirty(){ compDirty=true; $("#compDirty").textContent="Unsaved changes"; }
+function renderCompanies(){
+  const box=$("#companyList"); box.innerHTML="";
+  $("#maxPages").value = cfg.settings?.max_pages ?? 20;
+  const dsel=$("#discCompany"); dsel.innerHTML=""; cfg.companies.forEach((c,i)=>dsel.append(el("option",{value:i},"Add to: "+c.name)));
+  cfg.companies.forEach((c,ci)=>{
+    const card=el("div",{class:"company"});
+    const name=el("input",{type:"text",value:c.name}); name.oninput=()=>{c.name=name.value; markDirty();};
+    const reg=el("input",{type:"text",value:c.region||"",size:10}); reg.oninput=()=>{c.region=reg.value; markDirty();};
+    const ord=el("select",{}, ...[["MDY","Month/Day/Year (US)"],["DMY","Day/Month/Year (Europe)"],["YMD","Year/Month/Day (Asia)"]].map(([v,t])=>el("option",{value:v},t)));
+    ord.value=c.date_order||"MDY"; ord.onchange=()=>{c.date_order=ord.value; markDirty();};
+    card.append(el("div",{class:"head"},
+      el("div",{class:"field"},el("label",{},"Company name"),name),
+      el("div",{class:"field"},el("label",{},"Default region"),reg),
+      el("div",{class:"field"},el("label",{},"Number date format"),ord),
+      el("button",{class:"btn small danger",onclick:()=>{ if(confirm("Remove "+c.name+" and all its pages?")){ cfg.companies.splice(ci,1); markDirty(); renderCompanies(); renderChips(); } }},"Remove company")));
+    c.sources=c.sources||[];
+    c.sources.forEach((s,si)=>{
+      const u=el("input",{type:"text",value:s.url}); u.oninput=()=>{s.url=u.value; markDirty();};
+      const t=el("select",{},...TYPES.map(x=>el("option",{value:x},x))); t.value=s.type||"News"; t.onchange=()=>{s.type=t.value; markDirty();};
+      const out=el("div",{class:"testout",hidden:true});
+      const test=el("button",{class:"btn small",onclick:async()=>{
+        out.hidden=false; out.textContent="Checking the first page…";
+        try{ const r=await api("/api/test_source",{url:s.url,type:s.type,date_order:c.date_order});
+          out.innerHTML=""; out.append(el("div",{},`Found ${r.count} dated items on the first page. Next page link: ${r.next_page}.`));
+          if(r.count){ const ol=el("ol"); r.sample.forEach(x=>ol.append(el("li",{},`${fmtDate(x.date)} — ${x.title}`))); out.append(ol); }
+          else out.append(el("div",{class:"muted"},"Nothing found. The page may build its list with JavaScript, or dates use an unusual format."));
+        }catch(e){ out.textContent="Could not open: "+e.message; }
+      }},"Test");
+      const rm=el("button",{class:"btn small danger",onclick:()=>{ c.sources.splice(si,1); markDirty(); renderCompanies(); }},"Remove");
+      card.append(el("div",{class:"src"},u,t,test,rm,out));
+    });
+    card.append(el("button",{class:"btn small",onclick:()=>{ c.sources.push({url:"",type:"News"}); markDirty(); renderCompanies(); }},"Add page"));
+    box.append(card);
+  });
+}
+$("#addCompany").onclick=()=>{ cfg.companies.push({name:"New company",region:"US",date_order:"MDY",sources:[{url:"",type:"News"}]}); markDirty(); renderCompanies(); };
+$("#maxPages").oninput=()=>{ cfg.settings=cfg.settings||{}; cfg.settings.max_pages=parseInt($("#maxPages").value)||20; markDirty(); };
+$("#saveCompanies").onclick=async()=>{
+  cfg.companies.forEach(c=>c.sources=c.sources.filter(s=>s.url.trim()));
+  try{ await api("/api/companies",cfg); compDirty=false; $("#compDirty").textContent=""; renderCompanies(); renderChips(); toast("Companies saved."); }
+  catch(e){ toast(e.message); }
+};
+$("#discBtn").onclick=async()=>{
+  const url=$("#discUrl").value.trim(); if(!url) return toast("Paste a website address first.");
+  const out=$("#discOut"); out.textContent="Looking…";
+  try{
+    const r=await api("/api/discover",{url}); out.innerHTML="";
+    if(!r.pages.length){ out.textContent="No matching pages found on that page."; return; }
+    const ci=parseInt($("#discCompany").value);
+    r.pages.forEach(p=>{
+      const c=cfg.companies[ci]; const have=c && c.sources.some(s=>s.url===p.url);
+      out.append(el("div",{class:"src",style:"grid-template-columns:1fr 160px auto"},
+        el("span",{},p.text+" — ",el("a",{href:p.url,target:"_blank"},p.url)), el("span",{class:"muted"},p.type),
+        el("button",{class:"btn small",disabled:have,onclick:e=>{ c.sources.push({url:p.url,type:p.type}); e.target.disabled=true; e.target.textContent="Added"; markDirty(); renderCompanies(); }}, have?"Added":"Add")));
+    });
+  }catch(e){ out.textContent="Could not open: "+e.message; }
+};
+window.addEventListener("beforeunload",e=>{ if(compDirty){ e.preventDefault(); e.returnValue=""; } });
+
+/* ---------- rules ---------- */
+async function loadRules(){ const r=await api("/api/rules"); for(const k of ["tags","regions","diseases","drugs","partner_companies"]) $("#r_"+k).value=r[k]||""; }
+$("#saveRules").onclick=async()=>{
+  const body={}; for(const k of ["tags","regions","diseases","drugs","partner_companies"]) body[k]=$("#r_"+k).value;
+  try{ await api("/api/rules",body); toast("Rules saved. They apply to the next scan."); }catch(e){ toast(e.message); }
+};
+$("#clearHistory").onclick=async()=>{ if(!confirm("Forget which items were exported before? All items will show as new again.")) return; await api("/api/clear_history",{}); toast("History cleared."); };
+
+/* ---------- start ---------- */
+(async()=>{
+  const t=new Date(), w=new Date(t); w.setDate(t.getDate()-7);
+  $("#dFrom").value=iso(w); $("#dTo").value=iso(t);
+  cfg = await api("/api/companies"); renderChips(); renderCompanies();
+  await loadResults();
+  const s = await api("/api/status"); if(s.running) startPolling();
+})();
+</script>
+</body>
+</html>
